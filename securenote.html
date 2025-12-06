@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Secret Encrypted Diary</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f8e8ff;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 500px;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0px 0px 15px #bd8bff;
+        }
+
+        h2 {
+            text-align: center;
+            color: purple;
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #aaa;
+            font-size: 16px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 12px;
+            border-radius: 10px;
+            border: 1px solid #aaa;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: purple;
+            border: none;
+            color: white;
+            margin-top: 12px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 10px;
+        }
+
+        button:hover {
+            background: #7a0099;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>🔐 Secret Encrypted Diary</h2>
+
+    <textarea id="diaryText" placeholder="Write your diary..."></textarea>
+
+    <input type="password" id="password" placeholder="Enter password">
+
+    <button onclick="saveDiary()">Save Diary (Encrypt)</button>
+    <button onclick="loadDiary()">Load Diary (Decrypt)</button>
+</div>
+
+<script>
+function saveDiary() {
+    let text = document.getElementById("diaryText").value.trim();
+    let password = document.getElementById("password").value.trim();
+
+    if (text === "") {
+        alert("Diary text cannot be empty!");
+        return;
+    }
+    if (password === "") {
+        alert("Password is required!");
+        return;
+    }
+
+    // Encrypt
+    let encrypted = CryptoJS.AES.encrypt(text, password).toString();
+
+    // Store in localStorage
+    localStorage.setItem("mySecretDiary", encrypted);
+
+    alert("Diary Saved Securely! 🔐");
+
+    // CLEAR INPUTS for security
+    document.getElementById("diaryText").value = "";
+    document.getElementById("password").value = "";
+}
+
+function loadDiary() {
+    let password = document.getElementById("password").value.trim();
+    let encrypted = localStorage.getItem("mySecretDiary");
+
+    if (!encrypted) {
+        alert("No diary found!");
+        return;
+    }
+    if (password === "") {
+        alert("Please enter password to decrypt!");
+        return;
+    }
+
+    try {
+        let bytes = CryptoJS.AES.decrypt(encrypted, password);
+        let decrypted = bytes.toString(CryptoJS.enc.Utf8);
+
+        if (decrypted === "") {
+            alert("❌ Incorrect password!");
+            document.getElementById("diaryText").value = "";
+            return;
+        }
+
+        document.getElementById("diaryText").value = decrypted;
+        alert("Diary Decrypted Successfully! 🔓");
+
+    } catch (err) {
+        alert("Error decrypting diary!");
+    }
+}
+</script>
+
+</body>
+</html>
